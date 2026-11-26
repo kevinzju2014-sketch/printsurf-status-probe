@@ -1,0 +1,43 @@
+﻿name: printsurf-status-probe
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe public health
+        shell: bash
+        run: |
+          set -euo pipefail
+          body="$(mktemp)"
+          code="$(curl -sS --max-time 15 -o "$body" -w '%{http_code}' https://app.print-surf.com/healthz)"
+          echo "http=$code"
+          cat "$body"
+          test "$code" = "200"
+          jq -e '.ok == true and .db.status == "up"' "$body"
+
+      - name: Open incident issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Health probe failed $(date -u +%Y-%m-%dT%H:%MZ)"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "The public /healthz probe failed. Check https://app.print-surf.com/status.html and the ECS status page. This issue was created automatically by the hosted probe."
+
+      - name: Close recovered incidents
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Health probe failed in:title' --json number --jq '.[].number' | while read -r n; do
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "Probe recovered at $(date -u +%Y-%m-%dT%H:%MZ). Closing automatically."
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY"
+          done
