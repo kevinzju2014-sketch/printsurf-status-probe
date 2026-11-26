@@ -1,4 +1,4 @@
-﻿name: printsurf-status-probe
+name: printsurf-status-probe
 
 on:
   schedule:
