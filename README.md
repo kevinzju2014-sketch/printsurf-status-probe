@@ -1,12 +1,10 @@
-﻿# printsurf status probe
+# printsurf status probe
 
-Public, zero-secret scheduled probe for `https://app.print-surf.com/healthz`.
+Public, zero-secret probe for `https://app.print-surf.com/healthz`.
 
-- Runs on GitHub-hosted Ubuntu every 5 minutes.
-- Requires HTTP 200 and JSON `ok=true`, `db.status=up`.
-- On failure it opens an issue in this repository; GitHub sends notifications.
-- When healthy again it comments and closes open probe incidents.
+- The workflow can be run manually from the Actions tab.
+- GitHub's scheduled trigger has not fired reliably on this account; the actual 5-minute monitor is the workstation `probe-agent.ps1`.
+- On failure the workstation agent opens an issue here; when healthy it comments and closes it.
+- The workflow itself opens the same kind of issue if run manually and failing.
 
 This repository intentionally contains no printsurf source code, credentials or customer data.
-
-Last operational check: 2026-11-26.
