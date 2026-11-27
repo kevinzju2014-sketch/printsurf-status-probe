@@ -1,6 +1,6 @@
 # printsurf status probe
 
-Public, zero-secret probe for `https://app.print-surf.com/healthz`.
+Public, zero-secret probe for `https://www.print-surf.com/healthz`.
 
 - The workflow can be run manually from the Actions tab.
 - GitHub's scheduled trigger has not fired reliably on this account; the actual 5-minute monitor is the workstation `probe-agent.ps1`.

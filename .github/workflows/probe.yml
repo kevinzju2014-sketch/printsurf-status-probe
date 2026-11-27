@@ -16,7 +16,7 @@ jobs:
         run: |
           set -euo pipefail
           body="$(mktemp)"
-          code="$(curl -sS --max-time 15 -o "$body" -w '%{http_code}' https://app.print-surf.com/healthz)"
+          code="$(curl -sS --max-time 15 -o "$body" -w '%{http_code}' https://www.print-surf.com/healthz)"
           echo "http=$code"
           cat "$body"
           test "$code" = "200"
@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="Health probe failed $(date -u +%Y-%m-%dT%H:%MZ)"
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "The public /healthz probe failed. Check https://app.print-surf.com/status.html and the ECS status page. This issue was created automatically by the hosted probe."
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "The public /healthz probe failed. Check https://www.print-surf.com/status.html and the ECS status page. This issue was created automatically by the hosted probe."
 
       - name: Close recovered incidents
         if: success()
